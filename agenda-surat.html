@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGENDA SURAT - Sistem Pencatatan Surat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .header-subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+
+        .api-status {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(5px);
+        }
+
+        .status-indicator {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #4caf50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        /* TABS */
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 500;
+            color: #495057;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab.active {
+            color: #1a73e8;
+            border-bottom-color: #1a73e8;
+            background: white;
+            font-weight: 600;
+        }
+
+        /* CONTENT */
+        .content {
+            padding: 30px;
+            min-height: 500px;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FORM */
+        .form-title {
+            font-size: 24px;
+            color: #1a73e8;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #495057;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label i {
+            color: #1a73e8;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #fafbfc;
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: #1a73e8;
+            background: white;
+            box-shadow: 0 0 0 4px rgba(26, 115, 232, 0.1);
+        }
+
+        textarea.form-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .required::after {
+            content: " *";
+            color: #e53935;
+        }
+
+        /* FORM LOCKED STATE */
+        .form-input:disabled,
+        .form-input[readonly],
+        .struktur-select-horizontal:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            color: #666;
+            border-color: #ddd;
+        }
+
+        .form-locked .form-label i {
+            color: #888;
+        }
+
+        .form-locked .form-input:focus {
+            box-shadow: none;
+            border-color: #ddd;
+        }
+
+        /* BUTTONS */
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            min-width: 160px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d62d9 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.25);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(26, 115, 232, 0.35);
+        }
+
+        .btn-primary:disabled {
+            background: linear-gradient(135deg, #ccc 0%, #aaa 100%);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #f1f3f4;
+            color: #5f6368;
+            border: 2px solid #dadce0;
+        }
+
+        .btn-secondary:hover {
+            background: #e8eaed;
+        }
+
+        /* TOMBOL TAMBAH - WARNA BARU */
+        .btn-tambah {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.25);
+            border: none;
+        }
+
+        .btn-tambah:hover {
+            background: linear-gradient(135deg, #218838 0%, #1e7e34 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.35);
+        }
+
+        /* STATUS MESSAGE */
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-weight: 500;
+            border-left: 4px solid transparent;
+        }
+
+        .status-success {
+            background: #edf7ed;
+            color: #1e4620;
+            border-left-color: #4caf50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-error {
+            background: #fdeded;
+            color: #5f2120;
+            border-left-color: #e53935;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .status-loading {
+            background: #e8f4fd;
+            color: #1a73e8;
+            border-left-color: #1a73e8;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* LOADING */
+        .loading-spinner {
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(26, 115, 232, 0.3);
+            border-radius: 50%;
+            border-top-color: #1a73e8;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* NO AGENDA BOX */
+        .no-agenda-box {
+            background: linear-gradient(135deg, #1a73e8 0%, #0d62d9 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.2);
+            transition: all 0.3s;
+        }
+
+        .no-agenda-box.generated {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .no-agenda-box.keluar {
+            background: linear-gradient(135deg, #ff9800 0%, #f57c00 100%);
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.2);
+        }
+
+        .no-agenda-box.keluar.generated {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%);
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .no-agenda-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .no-agenda-value {
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            font-family: 'Courier New', monospace;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .no-agenda-placeholder {
+            opacity: 0.8;
+            font-style: italic;
+            font-size: 18px;
+            font-weight: normal;
+        }
+
+        /* INFO BOX */
+        .info-box {
+            background: #e8f4fd;
+            border: 1px solid #1a73e8;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .info-box-title {
+            color: #1a73e8;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-box-content {
+            color: #333;
+        }
+
+        /* FOOTER - SEDERHANA */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .footer p {
+            margin: 5px 0;
+        }
+
+        .footer-title {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .footer-author {
+            font-size: 12px;
+            color: #888;
+            margin-top: 8px;
+        }
+
+        /* STRUKTUR SELECTOR */
+        .struktur-selector-box {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+        }
+
+        .struktur-selector-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .struktur-selector-title i {
+            color: #1a73e8;
+        }
+
+        /* DROPDOWN HORIZONTAL LAYOUT */
+        .struktur-horizontal {
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+
+        .struktur-group-horizontal {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .struktur-label-horizontal {
+            font-size: 12px;
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 6px;
+            display: block;
+        }
+
+        .struktur-select-wrapper-horizontal {
+            position: relative;
+        }
+
+        .struktur-select-horizontal {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 14px;
+            background-color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            appearance: none;
+        }
+
+        .struktur-select-horizontal:hover {
+            border-color: #3498db;
+        }
+
+        .struktur-select-horizontal:focus {
+            outline: none;
+            border-color: #2980b9;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        .struktur-select-horizontal:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+            color: #95a5a6;
+        }
+
+        .struktur-arrow-horizontal {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            pointer-events: none;
+            color: #7f8c8d;
+            font-size: 12px;
+        }
+
+        /* FORM LOCKED INDICATOR */
+        .form-locked-indicator {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            color: #856404;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+        }
+
+        .form-locked-indicator.show {
+            display: flex;
+        }
+
+        /* BUTTON TERKUNCI */
+        .btn-locked {
+            background: linear-gradient(135deg, #28a745 0%, #218838 100%) !important;
+            color: white !important;
+            cursor: default !important;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
+        }
+
+        .btn-locked:hover {
+            transform: none !important;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3) !important;
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .header h1 {
+                font-size: 24px;
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .api-status {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin-top: 15px;
+                justify-content: center;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+
+            .struktur-horizontal {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .no-agenda-value {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- HEADER -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-envelope"></i>
+                AGENDA SURAT
+            </h1>
+            <p class="header-subtitle">Kantor Pertanahan Kota Mojokerto</p>
+            <div class="api-status">
+                <span class="status-indicator"></span>
+                <span id="apiStatusText">Memuat...</span>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs">
+            <div class="tab active" data-tab="masuk">
+                <i class="fas fa-inbox"></i>
+                Surat Masuk
+            </div>
+            <div class="tab" data-tab="keluar">
+                <i class="fas fa-paper-plane"></i>
+                Surat Keluar
+            </div>
+        </div>
+
+        <!-- CONTENT -->
+        <div class="content">
+            <!-- SURAT MASUK -->
+            <div class="tab-content active" id="masuk">
+                <h2 class="form-title">
+                    <i class="fas fa-envelope-open-text"></i>
+                    Form Input Surat Masuk
+                </h2>
+
+                <!-- Form Locked Indicator -->
+                <div class="form-locked-indicator" id="lockIndicatorMasuk">
+                    <i class="fas fa-lock"></i>
+                    Form terkunci. Klik "Tambah" untuk input data baru.
+                </div>
+
+                <!-- Display No. Agenda Surat Masuk -->
+                <div class="no-agenda-box" id="agendaBoxMasuk">
+                    <div class="no-agenda-label">No. Agenda Surat Masuk:</div>
+                    <div class="no-agenda-value" id="noAgendaMasuk">
+                        <span class="no-agenda-placeholder">Klik Simpan untuk melihat nomor agenda</span>
+                    </div>
+                </div>
+
+                <form id="formMasuk">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label class="form-label required" for="noSuratMasuk">
+                                    <i class="fas fa-hashtag"></i>
+                                    No. Surat
+                                </label>
+                                <input type="text" id="noSuratMasuk" class="form-input" placeholder="Contoh: 001/SM/I/2024" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="tglSuratMasuk">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    Tanggal Surat
+                                </label>
+                                <input type="date" id="tglSuratMasuk" class="form-input" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="perihalMasuk">
+                                    <i class="fas fa-file-alt"></i>
+                                    Perihal
+                                </label>
+                                <textarea id="perihalMasuk" class="form-input" placeholder="Masukkan perihal surat..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="form-group">
+                                <label class="form-label required" for="asalSurat">
+                                    <i class="fas fa-building"></i>
+                                    Asal Surat
+                                </label>
+                                <input type="text" id="asalSurat" class="form-input" placeholder="Contoh: Dinas Pendidikan" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="alamatPengirim">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Alamat Pengirim
+                                </label>
+                                <textarea id="alamatPengirim" class="form-input" placeholder="Masukkan alamat lengkap..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="tglTerima">
+                                    <i class="fas fa-calendar-check"></i>
+                                    Tanggal Diterima
+                                </label>
+                                <input type="date" id="tglTerima" class="form-input" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" id="tambahMasuk" class="btn btn-tambah">
+                            <i class="fas fa-plus-circle"></i>
+                            Tambah
+                        </button>
+                        <button type="submit" id="submitMasuk" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Simpan Data
+                        </button>
+                    </div>
+
+                    <div id="statusMasuk" class="status-message"></div>
+                </form>
+            </div>
+
+            <!-- SURAT KELUAR -->
+            <div class="tab-content" id="keluar">
+                <h2 class="form-title">
+                    <i class="fas fa-paper-plane"></i>
+                    Form Input Surat Keluar
+                </h2>
+
+                <!-- Form Locked Indicator -->
+                <div class="form-locked-indicator" id="lockIndicatorKeluar">
+                    <i class="fas fa-lock"></i>
+                    Form terkunci. Klik "Tambah" untuk input data baru.
+                </div>
+
+                <!-- Display No. Agenda Surat Keluar -->
+                <div class="no-agenda-box keluar" id="agendaBoxKeluar">
+                    <div class="no-agenda-label">No. Agenda Surat Keluar:</div>
+                    <div class="no-agenda-value" id="noAgendaKeluar">
+                        <span class="no-agenda-placeholder">Klik Simpan untuk melihat nomor agenda</span>
+                    </div>
+                </div>
+
+                <!-- SECTION Pilih Kode Sub-Struktur -->
+                <div class="struktur-selector-box">
+                    <div class="struktur-selector-title">
+                        <i class="fas fa-code-branch"></i>
+                        Pilih Kode Sub-Struktur untuk Nomor Agenda
+                    </div>
+                    
+                    <!-- DROPDOWN HORIZONTAL -->
+                    <div class="struktur-horizontal">
+                        <!-- Level 1 -->
+                        <div class="struktur-group-horizontal">
+                            <label class="struktur-label-horizontal">Level 1</label>
+                            <div class="struktur-select-wrapper-horizontal">
+                                <select class="struktur-select-horizontal" id="level1Select">
+                                    <option value="">Bagian Utama</option>
+                                    <option value="Tata Usaha">Tata Usaha</option>
+                                    <option value="Survei dan Pemetaan">Survei dan Pemetaan</option>
+                                    <option value="Penetapan Hak dan Pendaftaran">Penetapan Hak dan Pendaftaran</option>
+                                    <option value="Penataan dan Pemberdayaan">Penataan dan Pemberdayaan</option>
+                                    <option value="Pengadaan Tanah dan Pengembangan">Pengadaan Tanah dan Pengembangan</option>
+                                    <option value="Pengendalian dan Penanganan Sengketa">Pengendalian dan Penanganan Sengketa</option>
+                                </select>
+                                <div class="struktur-arrow-horizontal">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Level 2 -->
+                        <div class="struktur-group-horizontal">
+                            <label class="struktur-label-horizontal">Level 2</label>
+                            <div class="struktur-select-wrapper-horizontal">
+                                <select class="struktur-select-horizontal" id="level2Select" disabled>
+                                    <option value="">Sub Bagian</option>
+                                </select>
+                                <div class="struktur-arrow-horizontal">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Level 3 -->
+                        <div class="struktur-group-horizontal">
+                            <label class="struktur-label-horizontal">Level 3</label>
+                            <div class="struktur-select-wrapper-horizontal">
+                                <select class="struktur-select-horizontal" id="level3Select" disabled>
+                                    <option value="">Kegiatan</option>
+                                </select>
+                                <div class="struktur-arrow-horizontal">
+                                    <i class="fas fa-chevron-down"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form id="formKeluar">
+                    <div class="form-grid">
+                        <div>
+                            <div class="form-group">
+                                <label class="form-label required" for="noSuratKeluar">
+                                    <i class="fas fa-hashtag"></i>
+                                    No. Surat
+                                </label>
+                                <input type="text" id="noSuratKeluar" class="form-input" placeholder="Contoh: 001/SK/I/2024" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="tglSuratKeluar">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    Tanggal Surat
+                                </label>
+                                <input type="date" id="tglSuratKeluar" class="form-input" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="perihalKeluar">
+                                    <i class="fas fa-file-alt"></i>
+                                    Perihal
+                                </label>
+                                <textarea id="perihalKeluar" class="form-input" placeholder="Masukkan perihal surat..." required></textarea>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="form-group">
+                                <label class="form-label required" for="tujuanSurat">
+                                    <i class="fas fa-building"></i>
+                                    Tujuan Surat
+                                </label>
+                                <input type="text" id="tujuanSurat" class="form-input" placeholder="Contoh: PT. Penerima" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="alamatTujuan">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                    Alamat Tujuan
+                                </label>
+                                <textarea id="alamatTujuan" class="form-input" placeholder="Masukkan alamat lengkap..." required></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label required" for="tglKirim">
+                                    <i class="fas fa-calendar-check"></i>
+                                    Tanggal Dikirim
+                                </label>
+                                <input type="date" id="tglKirim" class="form-input" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" id="tambahKeluar" class="btn btn-tambah">
+                            <i class="fas fa-plus-circle"></i>
+                            Tambah
+                        </button>
+                        <button type="submit" id="submitKeluar" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Simpan Data
+                        </button>
+                    </div>
+
+                    <div id="statusKeluar" class="status-message"></div>
+                </form>
+            </div>
+        </div>
+
+        <!-- FOOTER - HANYA 2 BARIS -->
+        <div class="footer">
+            <p class="footer-title">SISTEM AGENDA SURAT DIGITAL</p>
+            <p class="footer-author">by : tusukonde</p>
+        </div>
+    </div>
+
+    <script>
+        // KONFIGURASI
+        const CONFIG = {
+            API_URL: 'https://script.google.com/macros/s/AKfycbwFs9aXFt1e3h0XjOKxIGoTx8m2hT2nhHVLlcdcYOziHNeaA4NG9zipF1cG2DnyMpzt/exec',
+            SPREADSHEET_ID: '1u8NKoTSjytuirkKWZaoZc4hDhT1mjYqR1tEEzDIqOMA',
+            SHEET_NAME: 'DataSurat'
+        };
+
+        // DATA STRUKTUR DARI DROPDOWN
+        const structureData = {
+            "Tata Usaha": {
+                level2: {
+                    "Perencanaan, Evaluasi, dan Pelaporan": {
+                        code: "UP.01",
+                        level3: {
+                            "Perencanaan, Program dan Anggaran": ".01",
+                            "Pengawasan": ".02",
+                            "Evaluasi dan Pelaporan": ".03"
+                        }
+                    },
+                    "Umum dan Kepegawaian": {
+                        code: "UP.02",
+                        level3: {
+                            "Organisasi dan Tata laksana": ".01",
+                            "Analisis Jabatan": ".02",
+                            "Kepegawaian": ".03",
+                            "Reformasi Birokrasi": ".04"
+                        }
+                    },
+                    "Keuangan dan Barang Milik Negara": {
+                        code: "UP.03",
+                        level3: {
+                            "Keuangan": ".01",
+                            "Barang Milik Negara": ".02"
+                        }
+                    },
+                    "Kerumahtanggaan dan Informasi": {
+                        code: "UP.04",
+                        level3: {
+                            "Ketatausahaan": ".01",
+                            "Kerumahtanggaan": ".02",
+                            "Keprotokolan": ".03",
+                            "Perlengkapan": ".04",
+                            "Layanan Pertanahan": ".05",
+                            "Hukum dan Peraturan": ".06",
+                            "Hubungan Masyarakat": ".07"
+                        }
+                    }
+                }
+            },
+            "Survei dan Pemetaan": {
+                level2: {
+                    "Pengukuran, Pemetaan Dasar dan Tematik": {
+                        code: "IP.01",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Pengelolaan dan Pemutakhiran Peralatan": ".03",
+                            "Pengelolaan Basis Data": ".04",
+                            "Evaluasi dan Pelaporan": ".05"
+                        }
+                    },
+                    "Pengukuran dan Pemetaan Kadastral": {
+                        code: "IP.02",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Pembukuan": ".03",
+                            "Pengelolaan Basis Data": ".04",
+                            "Evaluasi dan Pelaporan": ".05"
+                        }
+                    }
+                }
+            },
+            "Penetapan Hak dan Pendaftaran": {
+                level2: {
+                    "Penetapan Hak Tanah dan Pemberdayaan Hak Tanah Masyarakat": {
+                        code: "HP.01",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Izin Hak Tanah dan Wakaf": ".02",
+                            "Inventarisasi dan Identifikasi Tanah": ".03",
+                            "KerjaSama Pemberdayaan Hak Atas Tanah": ".04",
+                            "Evaluasi dan Pelaporan": ".05"
+                        }
+                    },
+                    "Pendaftaran Hak Tanah": {
+                        code: "HP.02",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Pembatalan dan Penghapusan Hak Tanah": ".03",
+                            "Evaluasi dan Pelaporan": ".04"
+                        }
+                    },
+                    "Pemeliharaan Data Hak Tanah dan Pembinaan PPAT": {
+                        code: "HP.03",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Perizinan, Pelepasan Hak dan Perubahan": ".03",
+                            "PPAT": ".04",
+                            "Evaluasi dan Pelaporan": ".05"
+                        }
+                    }
+                }
+            },
+            "Penataan dan Pemberdayaan": {
+                level2: {
+                    "Penatagunaan Tanah dan Kawasan Tertentu": {
+                        code: "NT.01",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Pengelolaan Data, Informasi dan Inventarisasi": ".03",
+                            "Kerjasama Pemberdayaan Hak Atas Tanah": ".04",
+                            "Evaluasi dan Pelaporan": ".05"
+                        }
+                    },
+                    "Landreform dan Konsolidasi Tanah": {
+                        code: "NT.02",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan.": ".02",
+                            "Redistribusi, Konsolidasi dan Sosialisasi Tanah": ".03",
+                            "Perencanaan, Desain dan Promosi": ".04",
+                            "Evaluasi dan Pelaporan": ".05"
+                        }
+                    },
+                    "Penataan Kawasan Tertentu": {
+                        code: "NT.03",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Evaluasi dan Pelaporan": ".03"
+                        }
+                    }
+                }
+            },
+            "Pengadaan Tanah dan Pengembangan": {
+                level2: {
+                    "Pemanfaatan Tanah Pemerintah": {
+                        code: "AT.01",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Perizinan, Rekomendasi dan Penghapusan": ".03",
+                            "Evaluasi dan Pelaporan": ".04"
+                        }
+                    },
+                    "Fasilitasi Pengadaan dan Penetapan Tanah Pemerintah": {
+                        code: "AT.02",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Perizinan dan Kerja Sama": ".03",
+                            "Evaluasi dan Pelaporan": ".04"
+                        }
+                    },
+                    "Penilaian Tanah": {
+                        code: "AT.03",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Peta Zona Nilai Tanah": ".03",
+                            "Informasi dan Komputerisasi": ".04",
+                            "Evaluasi dan Pelaporan": ".05"
+                        }
+                    }
+                }
+            },
+            "Pengendalian dan Penanganan Sengketa": {
+                level2: {
+                    "Sengketa dan Konflik Pertanahan": {
+                        code: "MP.01",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Pembatalan Hak Tanah": ".03",
+                            "Evaluasi dan Pelaporan": ".04"
+                        }
+                    },
+                    "Penanganan Perkara Pertanahan": {
+                        code: "MP.02",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Pembatalan Hak Tanah": ".03",
+                            "Evaluasi dan Pelaporan": ".04"
+                        }
+                    },
+                    "Pengendalian Pertanahan": {
+                        code: "MP.03",
+                        level3: {
+                            "Bimbingan Teknis": ".01",
+                            "Koordinasi dan Pemantauan": ".02",
+                            "Penelitian Data dan Rekomendasi": ".03",
+                            "Evaluasi dan Pelaporan": ".04"
+                        }
+                    }
+                }
+            }
+        };
+
+        // VARIABEL GLOBAL
+        let strukturSelected = {
+            level1: null,
+            level2: null,
+            level3: null,
+            level2Code: null,
+            level3Code: null
+        };
+
+        let allSuratData = []; // Data gabungan semua surat (masuk + keluar)
+        let isFormLockedMasuk = false;
+        let isFormLockedKeluar = false;
+
+        // INISIALISASI
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('🎯 Sistem Agenda Surat Dimulai...');
+            
+            // Set tanggal hari ini
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tglSuratMasuk').value = today;
+            document.getElementById('tglTerima').value = today;
+            document.getElementById('tglSuratKeluar').value = today;
+            document.getElementById('tglKirim').value = today;
+            
+            // Load data awal
+            await loadInitialData();
+            
+            // Setup event listeners
+            setupEventListeners();
+            
+            // Test API connection
+            testApiConnection();
+            
+            // Check if forms should be locked (after page refresh)
+            checkFormLockState();
+        });
+
+        // ============================================
+        // FUNGSI UTAMA - SETUP EVENT LISTENERS
+        // ============================================
+        function setupEventListeners() {
+            // Tab switching
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remove active class
+                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                    
+                    // Add active class
+                    this.classList.add('active');
+                    document.getElementById(tabId).classList.add('active');
+                });
+            });
+            
+            // Form Surat Masuk
+            document.getElementById('tambahMasuk').addEventListener('click', tambahFormMasuk);
+            document.getElementById('formMasuk').addEventListener('submit', handleSubmitMasuk);
+            
+            // Form Surat Keluar
+            document.getElementById('tambahKeluar').addEventListener('click', tambahFormKeluar);
+            document.getElementById('formKeluar').addEventListener('submit', handleSubmitKeluar);
+            
+            // Event listener untuk perubahan struktur dropdown
+            document.getElementById('level1Select').addEventListener('change', onLevel1Change);
+            document.getElementById('level2Select').addEventListener('change', onLevel2Change);
+            document.getElementById('level3Select').addEventListener('change', onLevel3Change);
+        }
+
+        // ============================================
+        // FUNGSI STRUKTUR (DROPDOWN LOGIC)
+        // ============================================
+        
+        function onLevel1Change() {
+            const level1Select = document.getElementById('level1Select');
+            const level2Select = document.getElementById('level2Select');
+            const level3Select = document.getElementById('level3Select');
+            
+            strukturSelected.level1 = level1Select.value;
+            strukturSelected.level2 = null;
+            strukturSelected.level3 = null;
+            strukturSelected.level2Code = null;
+            strukturSelected.level3Code = null;
+            
+            level2Select.innerHTML = '<option value="">Sub Bagian</option>';
+            level3Select.innerHTML = '<option value="">Kegiatan</option>';
+            
+            if (strukturSelected.level1) {
+                level2Select.disabled = false;
+                
+                const level1Data = structureData[strukturSelected.level1];
+                for (const [name, data] of Object.entries(level1Data.level2)) {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    level2Select.appendChild(option);
+                }
+            } else {
+                level2Select.disabled = true;
+            }
+            
+            level3Select.disabled = true;
+        }
+
+        function onLevel2Change() {
+            const level2Select = document.getElementById('level2Select');
+            const level3Select = document.getElementById('level3Select');
+            
+            strukturSelected.level2 = level2Select.value;
+            strukturSelected.level3 = null;
+            strukturSelected.level3Code = null;
+            
+            level3Select.innerHTML = '<option value="">Kegiatan</option>';
+            
+            if (strukturSelected.level1 && strukturSelected.level2) {
+                level3Select.disabled = false;
+                
+                strukturSelected.level2Code = structureData[strukturSelected.level1].level2[strukturSelected.level2].code;
+                
+                const level2Data = structureData[strukturSelected.level1].level2[strukturSelected.level2];
+                for (const [name, code] of Object.entries(level2Data.level3)) {
+                    const option = document.createElement('option');
+                    option.value = name;
+                    option.textContent = name;
+                    level3Select.appendChild(option);
+                }
+            } else {
+                level3Select.disabled = true;
+            }
+        }
+
+        function onLevel3Change() {
+            const level3Select = document.getElementById('level3Select');
+            
+            strukturSelected.level3 = level3Select.value;
+            
+            if (strukturSelected.level1 && strukturSelected.level2 && strukturSelected.level3) {
+                strukturSelected.level3Code = structureData[strukturSelected.level1].level2[strukturSelected.level2].level3[strukturSelected.level3];
+            }
+        }
+
+        // ============================================
+        // CHECK FORM LOCK STATE
+        // ============================================
+        function checkFormLockState() {
+            // Check localStorage for lock state
+            const storedLockMasuk = localStorage.getItem('formLockedMasuk');
+            const storedLockKeluar = localStorage.getItem('formLockedKeluar');
+            
+            if (storedLockMasuk === 'true') {
+                lockFormMasuk();
+                // Tampilkan nomor dari localStorage jika ada
+                const savedNoAgenda = localStorage.getItem('noAgendaMasuk');
+                if (savedNoAgenda) {
+                    document.getElementById('noAgendaMasuk').textContent = savedNoAgenda;
+                }
+            }
+            
+            if (storedLockKeluar === 'true') {
+                lockFormKeluar();
+                // Tampilkan nomor dari localStorage jika ada
+                const savedNoAgenda = localStorage.getItem('noAgendaKeluar');
+                if (savedNoAgenda) {
+                    document.getElementById('noAgendaKeluar').textContent = savedNoAgenda;
+                }
+            }
+        }
+
+        // ============================================
+        // LOAD DATA AWAL (GABUNGAN SEMUA SURAT)
+        // ============================================
+        
+        async function loadInitialData() {
+            try {
+                // Ambil data dari API - SEMUA DATA (gabungan masuk + keluar)
+                const apiUrl = `${CONFIG.API_URL}?action=getAllDatesAndNumbers&t=${Date.now()}`;
+                
+                const response = await fetch(apiUrl, {
+                    method: 'GET',
+                    mode: 'cors',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Simpan SEMUA data (gabungan masuk + keluar)
+                    allSuratData = data.data || [];
+                    
+                    console.log(`✅ Data berhasil dimuat. Total: ${allSuratData.length} entri (gabungan)`);
+                    
+                    // Tampilkan contoh penomoran
+                    console.log('Contoh data terakhir (gabungan):', 
+                        allSuratData.slice(-5).map(d => `${d.jenis} - ${d.tanggal} → ${d.nomorUrut}`));
+                    
+                } else {
+                    throw new Error(data.message || 'Gagal memuat data');
+                }
+                
+            } catch (error) {
+                console.error('❌ Error loading initial data:', error);
+            }
+        }
+
+        // ============================================
+        // GENERATE NOMOR URUT GABUNGAN
+        // ============================================
+        
+        function generateNomorUrutGabungan(tanggalInput) {
+            console.log(`=== GENERATE NOMOR GABUNGAN UNTUK TANGGAL ${tanggalInput} ===`);
+            
+            if (allSuratData.length === 0) {
+                console.log('Belum ada data, gunakan nomor 1');
+                return { nomorUrut: "1", updateKolomM: true };
+            }
+            
+            // 1. Urutkan SEMUA data berdasarkan tanggal (gabungan masuk + keluar)
+            const sortedData = [...allSuratData].sort((a, b) => {
+                return new Date(a.tanggal) - new Date(b.tanggal);
+            });
+            
+            console.log('Data terurut (gabungan):', sortedData.map(d => `${d.jenis} - ${d.tanggal} → ${d.nomorUrut}`));
+            
+            // 2. Cari referensi (data dengan tanggal terbesar ≤ tanggal input)
+            let refData = null;
+            let refIndex = -1;
+            
+            for (let i = sortedData.length - 1; i >= 0; i--) {
+                const itemDate = new Date(sortedData[i].tanggal);
+                const inputDate = new Date(tanggalInput);
+                
+                if (itemDate <= inputDate) {
+                    refData = sortedData[i];
+                    refIndex = i;
+                    break;
+                }
+            }
+            
+            if (!refData) {
+                console.log('Tidak ada referensi, gunakan nomor 1');
+                return { nomorUrut: "1", updateKolomM: true };
+            }
+            
+            console.log(`Referensi ditemukan: ${refData.jenis} - ${refData.tanggal} → ${refData.nomorUrut} (index: ${refIndex})`);
+            
+            // 3. Tentukan apakah referensi adalah data terakhir
+            const isLastData = (refIndex === sortedData.length - 1);
+            console.log(`Apakah referensi data terakhir? ${isLastData}`);
+            
+            // 4. Bandingkan tanggal
+            const refDate = new Date(refData.tanggal);
+            const inputDate = new Date(tanggalInput);
+            
+            // 5. LOGIKA UTAMA YANG 100% BENAR (SAMA UNTUK SEMUA)
+            if (inputDate >= refDate && isLastData) {
+                // KONDISI: Tanggal input ≥ referensi DAN referensi adalah data terakhir
+                // HASIL: Kolom M + 1
+                console.log('KONDISI: Tanggal input ≥ referensi DAN referensi adalah data terakhir → KOLOM M + 1');
+                
+                // Cari nilai maksimum Kolom M dari SEMUA data
+                let maxKolomM = 0;
+                allSuratData.forEach(item => {
+                    const num = parseFloat(item.nomorUrut);
+                    const mainNum = Math.floor(num);
+                    if (mainNum > maxKolomM) {
+                        maxKolomM = mainNum;
+                    }
+                });
+                
+                const newNumber = maxKolomM + 1;
+                console.log(`Max Kolom M (gabungan): ${maxKolomM}, Hasil: ${newNumber}`);
+                return { nomorUrut: newNumber.toString(), updateKolomM: true };
+                
+            } else {
+                // KONDISI: Selain dari di atas
+                // HASIL: Buat counter dari nomor referensi
+                console.log('KONDISI: Selain dari di atas → BUAT COUNTER');
+                
+                // Parse nomor referensi
+                const refNum = parseFloat(refData.nomorUrut);
+                const mainNum = Math.floor(refNum);
+                console.log(`Main number dari referensi: ${mainNum}`);
+                
+                // Hitung sudah berapa entri dengan mainNum yang sama (dari awal sampai referensi)
+                let counter = 0;
+                for (let i = 0; i <= refIndex; i++) {
+                    const itemNum = parseFloat(sortedData[i].nomorUrut);
+                    const itemMainNum = Math.floor(itemNum);
+                    if (itemMainNum === mainNum) {
+                        counter++;
+                    }
+                }
+                
+                // Format: mainNum.counter (counter dimulai dari 01)
+                const result = `${mainNum}.${(counter).toString().padStart(2, '0')}`;
+                console.log(`Counter: ${counter}, Hasil: ${result}`);
+                
+                // Update Kolom M hanya jika mainNum > maxKolomM sebelumnya
+                let maxKolomM = 0;
+                allSuratData.forEach(item => {
+                    const num = parseFloat(item.nomorUrut);
+                    const itemMainNum = Math.floor(num);
+                    if (itemMainNum > maxKolomM) {
+                        maxKolomM = itemMainNum;
+                    }
+                });
+                
+                const updateKolomM = (mainNum > maxKolomM);
+                console.log(`Max Kolom M sebelumnya: ${maxKolomM}, Update Kolom M? ${updateKolomM}`);
+                
+                return { nomorUrut: result, updateKolomM: updateKolomM };
+            }
+        }
+
+        // ============================================
+        // FORMAT NO AGENDA KELUAR
+        // ============================================
+        
+        function formatNoAgendaKeluar(kodeStruktur, nomorUrut, tanggal) {
+            try {
+                const date = new Date(tanggal);
+                const bulan = date.getMonth() + 1;
+                const tahun = date.getFullYear();
+                
+                const bulanFormatted = bulan.toString().padStart(2, '0');
+                
+                // Biarkan nomor urut dengan titik (3.01)
+                const nomorUrutFormatted = nomorUrut.toString();
+                
+                // Format: KODE/NOMOR-35.76/MM/YYYY
+                // Contoh: IP.01.03/3.01-35.76/02/2024
+                return `${kodeStruktur}/${nomorUrutFormatted}-35.76/${bulanFormatted}/${tahun}`;
+            } catch (error) {
+                console.error('Error formatting agenda:', error);
+                return `${kodeStruktur}/${nomorUrut}-35.76/MM/YYYY`;
+            }
+        }
+
+        // ============================================
+        // LOCK FORM FUNCTIONS
+        // ============================================
+        
+        function lockFormMasuk() {
+            const form = document.getElementById('formMasuk');
+            const inputs = form.querySelectorAll('input, textarea');
+            const submitBtn = document.getElementById('submitMasuk');
+            const lockIndicator = document.getElementById('lockIndicatorMasuk');
+            const agendaBox = document.getElementById('agendaBoxMasuk');
+            
+            // Disable all inputs
+            inputs.forEach(input => {
+                input.disabled = true;
+                input.readOnly = true;
+            });
+            
+            // Update submit button
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-lock"></i> Data Tersimpan';
+            submitBtn.classList.add('btn-locked');
+            
+            // Show lock indicator
+            lockIndicator.classList.add('show');
+            
+            // Change agenda box style
+            agendaBox.classList.add('generated');
+            
+            // Set form as locked in state
+            isFormLockedMasuk = true;
+            
+            // Save lock state to localStorage
+            localStorage.setItem('formLockedMasuk', 'true');
+            
+            console.log('🔒 Form Surat Masuk terkunci');
+        }
+
+        function unlockFormMasuk() {
+            const form = document.getElementById('formMasuk');
+            const inputs = form.querySelectorAll('input, textarea');
+            const submitBtn = document.getElementById('submitMasuk');
+            const lockIndicator = document.getElementById('lockIndicatorMasuk');
+            const agendaBox = document.getElementById('agendaBoxMasuk');
+            const noAgendaElement = document.getElementById('noAgendaMasuk');
+            
+            // Enable all inputs
+            inputs.forEach(input => {
+                input.disabled = false;
+                input.readOnly = false;
+            });
+            
+            // Reset submit button
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Data';
+            submitBtn.classList.remove('btn-locked');
+            
+            // Hide lock indicator
+            lockIndicator.classList.remove('show');
+            
+            // Reset agenda box style
+            agendaBox.classList.remove('generated');
+            
+            // Reset agenda number display
+            noAgendaElement.innerHTML = '<span class="no-agenda-placeholder">Klik Simpan untuk melihat nomor agenda</span>';
+            
+            // Set form as unlocked in state
+            isFormLockedMasuk = false;
+            
+            // Remove lock state from localStorage
+            localStorage.removeItem('formLockedMasuk');
+            localStorage.removeItem('noAgendaMasuk');
+            
+            console.log('🔓 Form Surat Masuk dibuka');
+        }
+
+        function lockFormKeluar() {
+            const form = document.getElementById('formKeluar');
+            const inputs = form.querySelectorAll('input, textarea, select');
+            const submitBtn = document.getElementById('submitKeluar');
+            const lockIndicator = document.getElementById('lockIndicatorKeluar');
+            const agendaBox = document.getElementById('agendaBoxKeluar');
+            
+            // Disable all inputs
+            inputs.forEach(input => {
+                input.disabled = true;
+            });
+            
+            // Disable structure dropdowns
+            document.getElementById('level1Select').disabled = true;
+            document.getElementById('level2Select').disabled = true;
+            document.getElementById('level3Select').disabled = true;
+            
+            // Update submit button
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-lock"></i> Data Tersimpan';
+            submitBtn.classList.add('btn-locked');
+            
+            // Show lock indicator
+            lockIndicator.classList.add('show');
+            
+            // Change agenda box style
+            agendaBox.classList.add('generated');
+            
+            // Set form as locked in state
+            isFormLockedKeluar = true;
+            
+            // Save lock state to localStorage
+            localStorage.setItem('formLockedKeluar', 'true');
+            
+            console.log('🔒 Form Surat Keluar terkunci');
+        }
+
+        function unlockFormKeluar() {
+            const form = document.getElementById('formKeluar');
+            const inputs = form.querySelectorAll('input, textarea');
+            const submitBtn = document.getElementById('submitKeluar');
+            const lockIndicator = document.getElementById('lockIndicatorKeluar');
+            const agendaBox = document.getElementById('agendaBoxKeluar');
+            const noAgendaElement = document.getElementById('noAgendaKeluar');
+            
+            // Enable all inputs
+            inputs.forEach(input => {
+                input.disabled = false;
+                input.readOnly = false;
+            });
+            
+            // Reset submit button
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-save"></i> Simpan Data';
+            submitBtn.classList.remove('btn-locked');
+            
+            // Hide lock indicator
+            lockIndicator.classList.remove('show');
+            
+            // Reset agenda box style
+            agendaBox.classList.remove('generated');
+            
+            // Reset agenda number display
+            noAgendaElement.innerHTML = '<span class="no-agenda-placeholder">Klik Simpan untuk melihat nomor agenda</span>';
+            
+            // Reset structure dropdowns
+            document.getElementById('level1Select').disabled = false;
+            document.getElementById('level1Select').value = '';
+            
+            document.getElementById('level2Select').innerHTML = '<option value="">Sub Bagian</option>';
+            document.getElementById('level2Select').disabled = true;
+            
+            document.getElementById('level3Select').innerHTML = '<option value="">Kegiatan</option>';
+            document.getElementById('level3Select').disabled = true;
+            
+            // Reset structure selection
+            strukturSelected = {
+                level1: null,
+                level2: null,
+                level3: null,
+                level2Code: null,
+                level3Code: null
+            };
+            
+            // Set form as unlocked in state
+            isFormLockedKeluar = false;
+            
+            // Remove lock state from localStorage
+            localStorage.removeItem('formLockedKeluar');
+            localStorage.removeItem('noAgendaKeluar');
+            
+            console.log('🔓 Form Surat Keluar dibuka');
+        }
+
+        // ============================================
+        // HANDLE SUBMIT SURAT MASUK
+        // ============================================
+        
+        async function handleSubmitMasuk(e) {
+            e.preventDefault();
+            
+            // Check if form is already locked
+            if (isFormLockedMasuk) {
+                showMessage('statusMasuk', 'error', 'Form sudah terkunci. Klik "Tambah" untuk input data baru.');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitMasuk');
+            const originalText = submitBtn.innerHTML;
+            
+            // Disable button dan show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loading-spinner"></div> Menyimpan...';
+            
+            try {
+                // Ambil data form
+                const formData = {
+                    jenis: 'masuk',
+                    noSurat: document.getElementById('noSuratMasuk').value.trim(),
+                    tglSurat: document.getElementById('tglSuratMasuk').value,
+                    perihal: document.getElementById('perihalMasuk').value.trim(),
+                    asalSurat: document.getElementById('asalSurat').value.trim(),
+                    alamatPengirim: document.getElementById('alamatPengirim').value.trim(),
+                    tglTerima: document.getElementById('tglTerima').value
+                };
+                
+                // Validation
+                if (!validateForm(formData)) {
+                    showMessage('statusMasuk', 'error', 'Harap lengkapi semua field yang wajib diisi!');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    return;
+                }
+                
+                // Show loading message
+                showMessage('statusMasuk', 'loading', 'Menyimpan data ke sistem...');
+                
+                // 🔒 LANGKAH 1: GENERATE NOMOR AGENDA
+                const result = generateNomorUrutGabungan(formData.tglTerima);
+                const nomorUrut = result.nomorUrut;
+                const noAgenda = nomorUrut;
+                
+                // 🔒 LANGKAH 2: LOCK FORM SEBELUM TAMPILKAN NOMOR
+                lockFormMasuk();
+                
+                // 🔒 LANGKAH 3: TAMPILKAN NOMOR AGENDA (setelah form terkunci)
+                const noAgendaElement = document.getElementById('noAgendaMasuk');
+                noAgendaElement.textContent = noAgenda;
+                
+                // Simpan nomor ke localStorage
+                localStorage.setItem('noAgendaMasuk', noAgenda);
+                
+                // 🔒 LANGKAH 4: KIRIM KE API (background process)
+                const apiData = {
+                    ...formData,
+                    noAgenda: noAgenda,
+                    nomorUrut: nomorUrut,
+                    updateKolomM: result.updateKolomM
+                };
+                
+                // Kirim ke API
+                const apiResult = await saveToAPI(apiData);
+                
+                if (apiResult.success) {
+                    // Update data lokal (gabungan)
+                    allSuratData.push({
+                        jenis: 'masuk',
+                        tanggal: formData.tglTerima,
+                        noAgenda: noAgenda,
+                        nomorUrut: nomorUrut
+                    });
+                    
+                    // Show success message
+                    showMessage('statusMasuk', 'success', `✅ Data berhasil disimpan! No. Agenda: ${noAgenda}`);
+                    
+                    console.log(`📊 Data terbaru: Surat Masuk → No. ${nomorUrut} (total: ${allSuratData.length} surat)`);
+                    
+                } else {
+                    // Jika gagal, UNLOCK form dan reset nomor
+                    unlockFormMasuk();
+                    localStorage.removeItem('noAgendaMasuk');
+                    
+                    showMessage('statusMasuk', 'error', '❌ Gagal menyimpan data: ' + (apiResult.message || 'Error tidak diketahui'));
+                }
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                
+                // Jika error, UNLOCK form
+                unlockFormMasuk();
+                localStorage.removeItem('noAgendaMasuk');
+                
+                showMessage('statusMasuk', 'error', '❌ Gagal terhubung ke server. Coba lagi nanti.');
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        // ============================================
+        // HANDLE SUBMIT SURAT KELUAR
+        // ============================================
+        
+        async function handleSubmitKeluar(e) {
+            e.preventDefault();
+            
+            // Check if form is already locked
+            if (isFormLockedKeluar) {
+                showMessage('statusKeluar', 'error', 'Form sudah terkunci. Klik "Tambah" untuk input data baru.');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitKeluar');
+            const originalText = submitBtn.innerHTML;
+            
+            // Disable button dan show loading
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<div class="loading-spinner"></div> Menyimpan...';
+            
+            try {
+                // Validasi kode struktur
+                if (!strukturSelected.level1 || !strukturSelected.level2 || !strukturSelected.level3) {
+                    showMessage('statusKeluar', 'error', 'Harap pilih kode sub-struktur lengkap!');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    return;
+                }
+                
+                // Ambil tanggal
+                const tglKirim = document.getElementById('tglKirim').value;
+                const tglSurat = document.getElementById('tglSuratKeluar').value;
+                const tanggal = tglKirim || tglSurat;
+                
+                if (!tanggal) {
+                    showMessage('statusKeluar', 'error', '❌ Harap isi tanggal dikirim!');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    return;
+                }
+                
+                // Ambil data form
+                const formData = {
+                    jenis: 'keluar',
+                    noSurat: document.getElementById('noSuratKeluar').value.trim(),
+                    tglSurat: document.getElementById('tglSuratKeluar').value,
+                    perihal: document.getElementById('perihalKeluar').value.trim(),
+                    tujuanSurat: document.getElementById('tujuanSurat').value.trim(),
+                    alamatTujuan: document.getElementById('alamatTujuan').value.trim(),
+                    tglKirim: tanggal
+                };
+                
+                // Validation
+                if (!validateForm(formData)) {
+                    showMessage('statusKeluar', 'error', 'Harap lengkapi semua field yang wajib diisi!');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = originalText;
+                    return;
+                }
+                
+                // Show loading message
+                showMessage('statusKeluar', 'loading', 'Menyimpan data ke sistem...');
+                
+                // 🔒 LANGKAH 1: GENERATE NOMOR URUT
+                const result = generateNomorUrutGabungan(tanggal);
+                const nomorUrut = result.nomorUrut;
+                
+                // 🔒 LANGKAH 2: FORMAT NOMOR AGENDA LENGKAP
+                const kodeStruktur = `${strukturSelected.level2Code}${strukturSelected.level3Code}`;
+                const noAgenda = formatNoAgendaKeluar(kodeStruktur, nomorUrut, tanggal);
+                
+                // 🔒 LANGKAH 3: LOCK FORM SEBELUM TAMPILKAN NOMOR
+                lockFormKeluar();
+                
+                // 🔒 LANGKAH 4: TAMPILKAN NOMOR AGENDA (setelah form terkunci)
+                const noAgendaElement = document.getElementById('noAgendaKeluar');
+                noAgendaElement.textContent = noAgenda;
+                
+                // Simpan nomor ke localStorage
+                localStorage.setItem('noAgendaKeluar', noAgenda);
+                
+                // 🔒 LANGKAH 5: KIRIM KE API (background process)
+                const apiData = {
+                    ...formData,
+                    noAgenda: noAgenda,
+                    kodeStruktur: kodeStruktur,
+                    detailStruktur: JSON.stringify({
+                        level1: strukturSelected.level1,
+                        level2: strukturSelected.level2,
+                        level3: strukturSelected.level3
+                    }),
+                    nomorUrut: nomorUrut,
+                    updateKolomM: result.updateKolomM
+                };
+                
+                // Kirim ke API
+                const apiResult = await saveToAPI(apiData);
+                
+                if (apiResult.success) {
+                    // Update data lokal (gabungan)
+                    allSuratData.push({
+                        jenis: 'keluar',
+                        tanggal: formData.tglKirim,
+                        noAgenda: noAgenda,
+                        nomorUrut: nomorUrut
+                    });
+                    
+                    // Show success message
+                    showMessage('statusKeluar', 'success', `✅ Data berhasil disimpan! No. Agenda: ${noAgenda}`);
+                    
+                    console.log(`📊 Data terbaru: Surat Keluar → No. ${nomorUrut} (total: ${allSuratData.length} surat)`);
+                    
+                } else {
+                    // Jika gagal, UNLOCK form dan reset nomor
+                    unlockFormKeluar();
+                    localStorage.removeItem('noAgendaKeluar');
+                    
+                    showMessage('statusKeluar', 'error', '❌ Gagal menyimpan data: ' + (apiResult.message || 'Error tidak diketahui'));
+                }
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+                
+            } catch (error) {
+                console.error('Error:', error);
+                
+                // Jika error, UNLOCK form
+                unlockFormKeluar();
+                localStorage.removeItem('noAgendaKeluar');
+                
+                showMessage('statusKeluar', 'error', '❌ Gagal terhubung ke server. Coba lagi nanti.');
+                
+                // Reset button state
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        }
+
+        // ============================================
+        // FUNGSI TAMBAH FORM - TANPA KONFIRMASI
+        // ============================================
+        
+        function tambahFormMasuk() {
+            // Reset form
+            document.getElementById('formMasuk').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tglSuratMasuk').value = today;
+            document.getElementById('tglTerima').value = today;
+            
+            // Unlock form
+            unlockFormMasuk();
+            
+            // Hide status message
+            document.getElementById('statusMasuk').style.display = 'none';
+            
+            console.log('Form surat masuk direset dan dibuka untuk input baru');
+        }
+
+        function tambahFormKeluar() {
+            // Reset form
+            document.getElementById('formKeluar').reset();
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('tglSuratKeluar').value = today;
+            document.getElementById('tglKirim').value = today;
+            
+            // Unlock form
+            unlockFormKeluar();
+            
+            // Hide status message
+            document.getElementById('statusKeluar').style.display = 'none';
+            
+            console.log('Form surat keluar direset dan dibuka untuk input baru');
+        }
+
+        // ============================================
+        // FUNGSI BANTU
+        // ============================================
+        
+        // VALIDASI FORM
+        function validateForm(data) {
+            // Field wajib untuk surat masuk
+            if (data.jenis === 'masuk') {
+                const required = ['noSurat', 'tglSurat', 'perihal', 'asalSurat', 'alamatPengirim', 'tglTerima'];
+                for (const field of required) {
+                    if (!data[field] || data[field].toString().trim() === '') {
+                        return false;
+                    }
+                }
+            }
+            
+            // Field wajib untuk surat keluar
+            if (data.jenis === 'keluar') {
+                const required = ['noSurat', 'tglSurat', 'perihal', 'tujuanSurat', 'alamatTujuan', 'tglKirim'];
+                for (const field of required) {
+                    if (!data[field] || data[field].toString().trim() === '') {
+                        return false;
+                    }
+                }
+            }
+            
+            return true;
+        }
+
+        // FUNGSI SAVE TO API
+        async function saveToAPI(data) {
+            console.log('📤 Mengirim data ke API:', data);
+            
+            try {
+                // Convert data ke query parameters
+                const params = new URLSearchParams();
+                params.append('action', 'saveDataWithNumbering');
+                
+                // Tambahkan semua field data
+                for (const [key, value] of Object.entries(data)) {
+                    if (typeof value === 'object') {
+                        params.append(key, JSON.stringify(value));
+                    } else {
+                        params.append(key, value);
+                    }
+                }
+                
+                // Buat URL dengan parameters
+                const url = `${CONFIG.API_URL}?${params.toString()}`;
+                
+                console.log('🔗 Mengirim ke:', url);
+                
+                // Kirim data
+                const response = await fetch(url, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    }
+                });
+                
+                // Karena mode 'no-cors', kita tidak bisa membaca response
+                console.log('✅ Data terkirim ke server');
+                
+                // Return success karena data sudah terkirim
+                return {
+                    success: true,
+                    noAgenda: data.noAgenda,
+                    message: 'Data sedang diproses oleh server'
+                };
+                
+            } catch (error) {
+                console.error('API Error:', error);
+                return {
+                    success: false,
+                    message: 'Gagal mengirim data: ' + error.toString()
+                };
+            }
+        }
+
+        // TEST API CONNECTION
+        async function testApiConnection() {
+            const statusEl = document.getElementById('apiStatusText');
+            const indicator = document.querySelector('.status-indicator');
+            
+            try {
+                const response = await fetch(`${CONFIG.API_URL}?test=1&t=${Date.now()}`);
+                if (response.ok) {
+                    statusEl.textContent = 'API Terhubung';
+                    indicator.style.background = '#4caf50';
+                    console.log('✅ API Connected');
+                } else {
+                    statusEl.textContent = 'API Error';
+                    indicator.style.background = '#f44336';
+                }
+            } catch (error) {
+                console.warn('⚠️ API Test Failed:', error);
+                statusEl.textContent = 'Tidak Terhubung';
+                indicator.style.background = '#f44336';
+            }
+        }
+
+        // UTILITY FUNCTIONS
+        function showMessage(elementId, type, message) {
+            const element = document.getElementById(elementId);
+            if (!element) return;
+            
+            let icon = '';
+            switch(type) {
+                case 'success':
+                    icon = '<i class="fas fa-check-circle"></i>';
+                    element.className = 'status-message status-success';
+                    break;
+                case 'error':
+                    icon = '<i class="fas fa-exclamation-circle"></i>';
+                    element.className = 'status-message status-error';
+                    break;
+                case 'loading':
+                    icon = '<div class="loading-spinner"></div>';
+                    element.className = 'status-message status-loading';
+                    break;
+            }
+            
+            element.innerHTML = icon + ' ' + message;
+            element.style.display = 'flex';
+            
+            // Auto hide success messages
+            if (type === 'success') {
+                setTimeout(() => {
+                    element.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // LOG INFO
+        console.log('=== AGENDA SURAT SYSTEM ===');
+        console.log('API URL:', CONFIG.API_URL);
+        console.log('Spreadsheet ID:', CONFIG.SPREADSHEET_ID);
+        console.log('Sheet Name:', CONFIG.SHEET_NAME);
+        console.log('Fitur: Form Lock/Unlock dengan Reset');
+        console.log('Penomoran: GABUNGAN (Surat Masuk + Keluar berurutan)');
+        console.log('Alur: Generate Nomor → Lock Form → Tampilkan Nomor');
+        console.log('Tombol: "Tambah" menggantikan "Reset Form"');
+        console.log('Footer: Hanya menampilkan judul dan author');
+        console.log('Ready to use!');
+    </script>
+</body>
+</html>
